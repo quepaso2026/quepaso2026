@@ -242,59 +242,6 @@
       line-height: 1.35;
     }
 
-    /* Live Counters Strip */
-    .live-counters {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .counter-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .counter-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .counter-icon svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .counter-meta span {
-      display: block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--ink-soft);
-      line-height: 1.2;
-      margin-bottom: 2px;
-    }
-
-    .counter-meta strong {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.22rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -1041,16 +988,6 @@
       color: var(--ink-soft);
     }
 
-    .footer-stats {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .footer-stats strong {
-      color: var(--ink);
-    }
-
     @media (max-width: 700px) {
       .app {
         padding: 16px 14px 36px;
@@ -1063,10 +1000,6 @@
       .intro-rules {
         grid-template-columns: 1fr;
         gap: 14px;
-      }
-
-      .live-counters {
-        grid-template-columns: 1fr;
       }
 
       .duel-grid {
@@ -1203,36 +1136,6 @@
           </div>
         </div>
 
-        <div class="live-counters" id="liveCounters" hidden>
-          <div class="counter-card">
-            <div class="counter-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-            </div>
-            <div class="counter-meta">
-              <span>Ingresos a la página</span>
-              <strong id="introVisits">—</strong>
-            </div>
-          </div>
-
-          <div class="counter-card">
-            <div class="counter-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-            <div class="counter-meta">
-              <span>Personas que jugaron</span>
-              <strong id="introPlayers">—</strong>
-            </div>
-          </div>
-        </div>
-
         <button class="btn btn-primary btn-start-full" id="btnStart" type="button">Comenzar</button>
       </section>
     </main>
@@ -1335,17 +1238,11 @@
 
     <footer class="footer-bar">
       <span>¿Qué pasó en 2026? · Archivo cronológico</span>
-      <div class="footer-stats" id="footerStats" hidden>
-        <span>Visitas: <strong id="footerVisits">—</strong></span>
-        <span>Jugaron: <strong id="footerPlayers">—</strong></span>
-      </div>
     </footer>
   </div>
 
   <script>
-    // Contadores: GoatCounter (panel privado en https://facumeneses.goatcounter.com).
-    // Los números visibles pueden tardar unas horas en actualizarse.
-    const GOATCOUNTER_URL = "https://facumeneses.goatcounter.com";
+    // Las visitas y partidas se miden en el panel privado de GoatCounter.
 
     const QUESTIONS = [
       {
@@ -1725,53 +1622,16 @@
       btnWhatsapp: document.getElementById("btnWhatsapp"),
       btnX: document.getElementById("btnX"),
       shareHint: document.getElementById("shareHint"),
-      reviewList: document.getElementById("reviewList"),
-      introVisits: document.getElementById("introVisits"),
-      introPlayers: document.getElementById("introPlayers"),
-      footerVisits: document.getElementById("footerVisits"),
-      footerPlayers: document.getElementById("footerPlayers")
+      reviewList: document.getElementById("reviewList")
     };
 
-    /* ================= CONTADORES ================= */
-    function updateCounterUI(key, value) {
-      if (value === null) return;
-      if (key === "visitas") {
-        el.introVisits.textContent = value;
-        el.footerVisits.textContent = value;
-      } else if (key === "jugaron") {
-        el.introPlayers.textContent = value;
-        el.footerPlayers.textContent = value;
-      }
-      const ready = el.introVisits.textContent !== "—" && el.introPlayers.textContent !== "—";
-      document.getElementById("liveCounters").hidden = !ready;
-      document.getElementById("footerStats").hidden = !ready;
-    }
-
+    /* ================= MEDICIÓN ================= */
     function sessionGet(key) {
       try { return sessionStorage.getItem(key); } catch (err) { return null; }
     }
 
     function sessionSet(key) {
       try { sessionStorage.setItem(key, "1"); } catch (err) { /* sin almacenamiento */ }
-    }
-
-    // Devuelve el número ya formateado, "0" si todavía no hay datos, o null si el servicio falla
-    async function readCounter(path) {
-      try {
-        const res = await fetch(GOATCOUNTER_URL + "/counter/" + encodeURIComponent(path) + ".json");
-        if (res.status === 404) return "0";
-        if (!res.ok) return null;
-        const data = await res.json();
-        return String(data.count);
-      } catch (err) {
-        return null;
-      }
-    }
-
-    async function initCounters() {
-      const results = await Promise.all([readCounter("/"), readCounter("jugo")]);
-      updateCounterUI("visitas", results[0]);
-      updateCounterUI("jugaron", results[1]);
     }
 
     // Se registra una vez por sesión, como evento "jugo"
@@ -2412,8 +2272,6 @@
         el.btnNext.click();
       }
     });
-
-    initCounters();
   </script>
   <script data-goatcounter="https://facumeneses.goatcounter.com/count"
           data-goatcounter-settings='{"path": "/"}'
