@@ -9,14 +9,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="¿Qué pasó en 2026?" />
   <meta property="og:description" content="15 duelos cronológicos para poner a prueba tu memoria sobre lo que pasó en 2026." />
-  <meta property="og:url" content="https://quepaso2026.github.io/" />
-  <meta property="og:image" content="https://quepaso2026.github.io/og/inicio.png" />
+  <meta property="og:url" content="https://quepaso2026.github.io/quepaso2026/" />
+  <meta property="og:image" content="https://quepaso2026.github.io/quepaso2026/og/inicio.png?v=3" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="¿Qué pasó en 2026?" />
   <meta name="twitter:description" content="15 duelos cronológicos para poner a prueba tu memoria sobre lo que pasó en 2026." />
-  <meta name="twitter:image" content="https://quepaso2026.github.io/og/inicio.png" />
+  <meta name="twitter:image" content="https://quepaso2026.github.io/quepaso2026/og/inicio.png?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -2327,7 +2327,8 @@
     // Cada puntaje tiene su propia página, con su vista previa, que lleva al inicio del juego
     function shareUrl() {
       if (!window.location.protocol.startsWith("http")) return "";
-      return new URL("r/" + state.score + ".html", window.location.href).href;
+      // ?v=3 evita que WhatsApp y X usen una vista previa vieja guardada
+      return new URL("r/" + state.score + ".html?v=3", window.location.href).href;
     }
 
     // bold: WhatsApp pone en negrita lo que va entre asteriscos
